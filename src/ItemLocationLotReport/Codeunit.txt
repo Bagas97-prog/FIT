@@ -1,0 +1,45 @@
+
+    // procedure FilterDataByDate(UserDateRequest: date; UserCategoryRequest: code[20])
+    // var
+    //     OpeningILE: Record "Item Ledger Entry";
+    // begin
+    //     AgingReport.DeleteAll();
+    //     PK := 0;
+    //     ILE.Reset();
+    //     ILE.SetRange("Posting Date", 0D, UserDateRequest);
+    //     ILE.SetFilter("Entry Type", 'Assembly Output|Purchase|Positive Adjmt.|Output');
+    //     ILE.SetFilter("Item Category Code", UserCategoryRequest);
+    //     if ILE.FindSet() then begin
+    //         repeat
+    //             AgingReport.Init();
+    //             PK := PK + 1;
+    //             AgingReport."Entry No." := PK;
+    //             AgingReport."Item No." := ILE."Item No.";
+    //             AgingReport.Description := ILE.Description;
+    //             AgingReport."Location Code" := ILE."Location Code";
+    //             AgingReport."Location Code" := '-';
+    //             AgingReport."Lot No." := ILE."Lot No.";
+    //             AgingReport."Document Type" := ILE."Document Type";
+    //             AgingReport.Quantity := ILE."Remaining Quantity";
+    //             AgingReport."Posting Date" := ILE."Posting Date";
+    //             AgingReport.Age := WorkDate() - ILE."Posting Date";
+    //             AgingReport.Quantity := 0;
+    //             OpeningILE.Reset();
+    //             OpeningILE.SetRange("Item No.", AgingReport."Item No.");
+    //             OpeningILE.SetRange("Lot No.", AgingReport."Lot No.");
+    //             OpeningILE.SetRange("Posting Date", 0D, UserDateRequest);
+    //             if OpeningILE.FindSet() then begin
+    //                 repeat
+    //                     AgingReport.Quantity += OpeningILE.Quantity;
+    //                 until OpeningILE.Next() = 0;
+    //             end;
+    //             AgingReport.Reset();
+    //             AgingReport.SetRange("Item No.", ILE."Item No.");
+    //             AgingReport.SetRange("Lot No.", ILE."Lot No.");
+    //             if not AgingReport.FindFirst() then begin
+    //                 AgingReport.Insert();
+    //             end;
+    //         until ILE.Next() = 0;
+    //     end;
+    //     Message('Report has been update as of', Format(UserDateRequest));
+    // end;

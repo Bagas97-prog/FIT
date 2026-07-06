@@ -1,0 +1,101 @@
+codeunit 50203 "Outstanding SO"
+{
+    trigger OnRun();
+    begin
+        Message('code jalan');
+        OutBSO.DeleteAll();
+        BSOLine.Reset();
+        BSOLine.SetRange("Document Type", Enum::"Sales Document Type"::"Blanket Order");
+        if BSOLine.FindSet() then begin
+            repeat
+                // PK := PK + 1;
+                // OutBSO.Init();
+                // OutBSO."Entry No." := PK;
+                OutBSO."Blanket SO Number" := BSOLine."Document No.";
+                // OutBSO."SKU Number" := BSOLine."No.";
+                // OutBSO."Desc Item" := BSOLine.Description;
+                OutBSO."BSO Quantity" := BSOLine.Quantity;
+                OutBSO."BSO Price" := BSOLine."Unit Price";
+                OutBSO."BSO Value" := BSOLine.Amount;
+                // OutBSO."Percentage of Delivery" := Format(Round(BSOLine."Quantity Shipped" / (BSOLine.Quantity / 100), 1, '=')) + '%';
+                OutBSO."Outstanding BSO Quantity" := BSOLine.Quantity - BSOLine."Quantity Shipped";
+                OutBSO."Outstanding BSO Amount" := OutBSO."Outstanding BSO Quantity" * OutBSO."BSO Price";
+                OutBSO."Close BSO Quantity" := BSOLine."Quantity Shipped";
+                OutBSO."Close BSO Amount" := BSOLine."Quantity Shipped" * BSOLine."Unit Price";
+                // coba
+                DSE.Reset();
+                DSE.SetRange("Dimension Set ID", BSOLine."Dimension Set ID");
+                DSE.SetRange("Dimension Code", 'SEGMENTATION');
+                if DSE.FindFirst() then begin
+                    DimVal.Reset();
+                    DimVal.SetRange("Dimension Code", DSE."Dimension Code");
+                    DimVal.SetRange(Code, DSE."Dimension Value Code");
+                    DimVal.FindFirst();
+                    OutBSO.Category := DimVal.Name;
+                end;
+                DSE.Reset();
+                DSE.SetRange("Dimension Set ID", BSOLine."Dimension Set ID");
+                DSE.SetRange("Dimension Code", 'AREA');
+                if DSE.FindFirst() then begin
+                    DimVal.Reset();
+                    DimVal.SetRange("Dimension Code", DSE."Dimension Code");
+                    DimVal.SetRange(Code, DSE."Dimension Value Code");
+                    DimVal.FindFirst();
+                    OutBSO."Sales Area" := DimVal.Name;
+                end;
+                DSE.Reset();
+                DSE.SetRange("Dimension Set ID", BSOLine."Dimension Set ID");
+                DSE.SetRange("Dimension Code", 'SALESMAN');
+                if DSE.FindFirst() then begin
+                    DimVal.Reset();
+                    DimVal.SetRange("Dimension Code", DSE."Dimension Code");
+                    DimVal.SetRange(Code, DSE."Dimension Value Code");
+                    DimVal.FindFirst();
+                    OutBSO."PIC Sales" := DimVal.Name;
+                end;
+                DSE.Reset();
+                DSE.SetRange("Dimension Set ID", BSOLine."Dimension Set ID");
+                DSE.SetRange("Dimension Code", 'BRAND');
+                if DSE.FindFirst() then begin
+                    DimVal.Reset();
+                    DimVal.SetRange("Dimension Code", DSE."Dimension Code");
+                    DimVal.SetRange(Code, DSE."Dimension Value Code");
+                    DimVal.FindFirst();
+                    OutBSO.Brand := DimVal.Name;
+                end;
+                DSE.Reset();
+                DSE.SetRange("Dimension Set ID", BSOLine."Dimension Set ID");
+                DSE.SetRange("Dimension Code", 'PRODUCT');
+                if DSE.FindFirst() then begin
+                    DimVal.Reset();
+                    DimVal.SetRange("Dimension Code", DSE."Dimension Code");
+                    DimVal.SetRange(Code, DSE."Dimension Value Code");
+                    DimVal.FindFirst();
+                    OutBSO.Product := DimVal.Name;
+                end;
+
+                // coba
+                SalHead.Reset();
+                SalHead.SetRange("No.", BSOLine."Document No.");
+                if SalHead.FindFirst() then begin
+                    OutBSO.Customer := SalHead."Sell-to Customer Name";
+                    OutBSO."Blanket SO Date" := SalHead."Document Date";
+                    OutBSO."PO Date" := SalHead."Order Date";
+                    OutBSO.TERM := SalHead."Payment Terms Code";
+                    OutBSO."PO No" := SalHead."External Document No.";
+                end;
+                OutBSO.Insert();
+            until BSOLine.Next() = 0;
+        end;
+        Message('code selesai');
+    end;
+
+    var
+        SalHead: Record "Sales Header";
+        BSOLine: Record "Sales Line";
+        SOLine: Record "Sales Line";
+        OutBSO: Record "Outstanding SO";
+        PK: Integer;
+        DSE: Record "Dimension Set Entry";
+        DimVal: Record "Dimension Value";
+}

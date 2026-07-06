@@ -1,0 +1,63 @@
+{
+  "id": "4508bd75-d0c3-4c5d-bc53-a0a0b0c8e85a",
+  "name": "FITDEV",
+  "publisher": "Bagas Tama",
+  "version": "1.0.5.1",
+  "brief": "",
+  "description": "",
+  "privacyStatement": "",
+  "EULA": "",
+  "help": "",
+  "url": "",
+  "logo": "",
+  "dependencies": [{
+    "id": "7fb9cd1a-af33-4fd0-afe4-f0b8ba508066",
+    "name": "DGS-Indonesian TAX",
+    "publisher": "DGS",
+    "version": "1.0.0.125"
+  },{
+    "id": "ce86cdc1-266a-4941-aa16-ea74562047d9",
+    "name": "Base Application",
+    "publisher": "DGS",
+    "version": "1.0.0.91"
+  },{
+    "id": "ff56556a-e7fb-47c8-a7c9-34982b2e9ddf",
+    "name": "FIT",
+    "publisher": "Dynasoft Global Solusi",
+    "version": "1.0.1.176"
+  },{
+    "id": "410f47b1-8f80-4a06-aaf2-149c773198b8",
+    "name": "Dynaway EAM",
+    "publisher": "Dynaway A/S",
+    "version": "2601.0.1472.0"
+  },{
+    "id": "cef77632-1cdd-48e1-9ff3-52ecc08ef1d9",
+    "name": "Dynaway Forms",
+    "publisher": "Dynaway A/S",
+    "version": "2601.0.1470.0"
+  },{
+    "id": "5c1ccf10-97db-4449-b475-e27619848576",
+    "name": "Dynaway Requests",
+    "publisher": "Dynaway A/S",
+    "version": "2601.0.1473.0"
+  }
+],
+  "screenshots": [],
+  "platform": "1.0.0.0",
+  "application": "21.0.0.0",
+  "idRanges": [
+    {
+      "from": 50200,
+      "to": 50249
+    }
+  ],
+  "resourceExposurePolicy": {
+    "allowDebugging": true,
+    "allowDownloadingSource": false,
+    "includeSourceInSymbolFile": false
+  },
+  "runtime": "10.0",
+  "features": [
+    "NoImplicitWith"
+  ]
+}

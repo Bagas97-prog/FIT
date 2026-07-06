@@ -1,0 +1,70 @@
+page 50203 "SCM Report"
+{
+    Caption = 'SCM Report';
+    PageType = List;
+    ApplicationArea = All;
+    UsageCategory = Administration;
+    SourceTable = "Sales Credit Memo Report";
+    Editable = false;
+    DeleteAllowed = false;
+    InsertAllowed = false;
+
+    layout
+    {
+        area(Content)
+        {
+            repeater(GroupName)
+            {
+                field("No."; Rec."No.")
+                {
+                    ApplicationArea = All;
+                }
+                field("Posting Date"; Rec."Posting Date")
+                {
+                    ApplicationArea = All;
+                }
+                field("No. SCM"; Rec."No. SCM")
+                {
+                    ApplicationArea = All;
+                }
+                field(Periode; Rec.Periode)
+                {
+                    ApplicationArea = All;
+                }
+                field("Customer Name"; Rec."Customer Name")
+                {
+                    ApplicationArea = All;
+                }
+                field("Item No."; Rec."Item No.")
+                {
+                    ApplicationArea = All;
+                }
+                field("Source Document"; Rec."Source Document")
+                {
+                    ApplicationArea = All;
+                }
+                field("External Doc. No."; Rec."External Doc. No.")
+                {
+                    ApplicationArea = All;
+                }
+                field("Item Description"; Rec."Item Description")
+                {
+                    ApplicationArea = All;
+                }
+                field(Type; Rec.Type)
+                {
+                    ApplicationArea = All;
+                }
+
+            }
+        }
+    }
+    trigger OnOpenPage()
+    begin
+        SCMCI.Run();
+    end;
+
+    Var
+        SCMCI: Codeunit "SCM Report";
+        coba: Integer;
+}
