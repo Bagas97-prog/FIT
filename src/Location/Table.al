@@ -20,7 +20,6 @@ table 50215 "Location Address"
             DataClassification = ToBeClassified;
         }
     }
-
     keys
     {
         key(PK; "Location Code", "Line No")
@@ -28,5 +27,10 @@ table 50215 "Location Address"
             Clustered = true;
         }
     }
-
+    fieldgroups
+    {
+        fieldgroup(DropDown; "Location Address")
+        {
+        }
+    }
 }

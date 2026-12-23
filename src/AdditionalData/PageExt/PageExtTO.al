@@ -7,24 +7,41 @@ pageextension 50201 "Additional data TO" extends "Transfer Order"
             group("Additional Data")
             {
                 field("SO No"; Rec."SO No") { ApplicationArea = All; }
-                // field("Customer Code"; Rec."Customer No.") { ApplicationArea = All; }
-                // field("Customer Name"; Rec."Customer Name.") { ApplicationArea = All; Editable = false; }
                 field("Customer Address"; Rec."Customer Address") { ApplicationArea = All; }
                 field("Customer Address 2"; Rec."Customer Address 2") { ApplicationArea = All; }
                 field("No Kendaraan"; Rec."No Kendaraan") { ApplicationArea = All; }
-                // field("Jenis Kendaraan"; Rec."Vehicle Type") { ApplicationArea = All; }
                 field("Container No."; Rec."Container No.") { ApplicationArea = All; }
                 field("Seal No."; Rec."Seal No.") { ApplicationArea = All; }
                 field(Driver; Rec.Driver) { ApplicationArea = All; }
                 field("Memo No."; Rec."Memo No.") { ApplicationArea = All; }
                 field("BL No."; Rec."BL No.") { ApplicationArea = All; }
                 field(Expedition_No; Rec."Expeditions No") { ApplicationArea = All; }
-                // field(Expedition; Rec.Expeditions) { Editable = false; ApplicationArea = All; }
             }
         }
     }
     actions
     {
+        addafter(Post)
+        {
+            action(BPrint)
+            {
+                Caption = 'Print';
+                ApplicationArea = All;
+                Image = Print;
+                trigger OnAction()
+                var
+                    TOH: Record "Transfer Header";
+                begin
+                    TOH.SetRange("No.", Rec."No.");
+                    TOH.FindFirst();
+                    Report.Run(50206, true, true, TOH);
+                end;
+            }
+        }
+        addafter(Category_Category5)
+        {
+            actionref(PrintB; BPrint) { }
+        }
         modify(Post)
         {
             trigger OnBeforeAction()
@@ -44,6 +61,8 @@ pageextension 50201 "Additional data TO" extends "Transfer Order"
                 iLoop: Integer;
                 TotalQty: Decimal;
                 TotalBag: Decimal;
+                GeneralCodeunitIT: Codeunit "General Codeunit IT";
+                SOLine: Record "Sales Line";
             begin
                 TS.SetRange("Transfer Order No.", Rec."No.");
                 IF TS.FindLast THEN BEGIN
@@ -74,7 +93,10 @@ pageextension 50201 "Additional data TO" extends "Transfer Order"
                             TOL.FindFirst();
                             TSL."No PO" := TOL."No PO";
                             TSL."No SO" := TOL."No SO";
+                            // TSL."No SO Line" := TOL."No SO Line";
                             TSL.Modify();
+                        // if SOLine.Get(SOLine."Document Type"::Order, TSL."No SO", TSL."No SO Line") then
+                        //     GeneralCodeunitIT.CalculateRemainingGit(SOLine);
                         until TSL.Next = 0;
                     end;
                     TS."Total Bag" := TotalBag;
@@ -124,92 +146,4 @@ pageextension 50201 "Additional data TO" extends "Transfer Order"
         // Disini
         LinePenampung: List of [Decimal];
         i: Decimal;
-
-    // local procedure PostTS()
-    // var
-    //     iLoop: Integer;
-    //     TotalQty: Decimal;
-    //     TotalBag: Decimal;
-    // begin
-    //     TS.SetRange("Transfer Order No.", Rec."No.");
-    //     IF TS.FindLast THEN BEGIN
-    //         TS."Customer No." := Rec."Customer No.";
-    //         TS."Customer Name." := Rec."Customer Name.";
-    //         TS."Customer Address" := Rec."Customer Address";
-    //         TS."Customer Address 2" := Rec."Customer Address 2";
-    //         TS."No Kendaraan" := Rec."No Kendaraan";
-    //         TS."Vehicle Type" := Rec."Vehicle Type";
-    //         TS."Container No." := Rec."Container No.";
-    //         TS."Seal No." := Rec."Seal No.";
-    //         TS."Driver" := Rec."Driver";
-    //         TS."Memo No." := Rec."Memo No.";
-    //         TS."BL No." := Rec."BL No.";
-    //         TS."Expeditions" := Rec."Expeditions";
-    //         TS.MODIFY;
-    //         TSL.SetRange("Document No.", TS."No.");
-    //         iLoop := 0;
-    //         if TSL.FindSet() then begin
-    //             repeat
-    //                 iLoop := iLoop + 1;
-    //                 TSL."Quantity Bag" := LinePenampung.Get(iLoop);
-    //                 TotalBag := LinePenampung.Get(iLoop) + TotalBag;
-    //                 TotalQty := TSL.Quantity + TotalQty;
-    //                 TOL.Reset();
-    //                 TOL.SetRange("Document No.", rec."No.");
-    //                 TOL.SetRange("Line No.", TSL."Trans. Order Line No.");
-    //                 TOL.FindFirst();
-    //                 TSL."No PO" := TOL."No PO";
-    //                 TSL."No SO" := TOL."No SO";
-    //                 TSL.Modify();
-    //             until TSL.Next = 0;
-    //         end;
-    //         TS."Total Bag" := TotalBag;
-    //         TS."Total Quantity" := TotalQty;
-    //         TS.MODIFY;
-    //     END;
-    // end;
-
-    // local procedure PostDT()
-    // var
-    //     iLoop: Integer;
-    //     TotalQty: Decimal;
-    //     TotalBag: Decimal;
-    // begin
-    //     DT.SetRange("Transfer Order No.", Rec."No.");
-    //     IF DT.FindLast THEN BEGIN
-    //         DT."Customer No." := Rec."Customer No.";
-    //         DT."Customer Name." := Rec."Customer Name.";
-    //         DT."Customer Address" := Rec."Customer Address";
-    //         DT."Customer Address 2" := Rec."Customer Address 2";
-    //         DT."No Kendaraan" := Rec."No Kendaraan";
-    //         DT."Vehicle Type" := Rec."Vehicle Type";
-    //         DT."Container No." := Rec."Container No.";
-    //         DT."Seal No." := Rec."Seal No.";
-    //         DT."Driver" := Rec."Driver";
-    //         DT."Memo No." := Rec."Memo No.";
-    //         DT."BL No." := Rec."BL No.";
-    //         DT."Expeditions" := Rec."Expeditions";
-    //         DT.MODIFY;
-    //         DTL.SetRange("Document No.", DT."No.");
-    //         iLoop := 0;
-    //         if DTL.FindSet() then begin
-    //             repeat
-    //                 iLoop := iLoop + 1;
-    //                 DTL."Quantity Bag" := LinePenampung.Get(iLoop);
-    //                 TotalBag := LinePenampung.Get(iLoop) + TotalBag;
-    //                 TotalQty := DTL.Quantity + TotalQty;
-    //                 TOL.Reset();
-    //                 TOL.SetRange("Document No.", rec."No.");
-    //                 TOL.SetRange("Line No.", DTL."Trans. Order Line No.");
-    //                 TOL.FindFirst();
-    //                 DTL."No PO" := TOL."No PO";
-    //                 DTL."No SO" := TOL."No SO";
-    //                 DTL.Modify();
-    //             until DTL.Next = 0;
-    //         end;
-    //         DT."Total Bag" := TotalBag;
-    //         DT."Total Quantity" := TotalQty;
-    //         DT.MODIFY;
-    //     END;
-    // end;
 }

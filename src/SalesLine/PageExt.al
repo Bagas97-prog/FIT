@@ -31,7 +31,6 @@ pageextension 50226 "Sales Lines Ext" extends "Sales Lines"
             {
                 ApplicationArea = All;
             }
-
         }
     }
 }

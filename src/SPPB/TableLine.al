@@ -45,6 +45,31 @@ table 50214 "SPPB Lines"
             Caption = 'Quantity Pick';
             DataClassification = ToBeClassified;
         }
+        field(9; "Description 2"; Text[100])
+        {
+            Caption = 'Description 2';
+            DataClassification = ToBeClassified;
+        }
+        field(10; "Unit of Measure Code"; Code[10])
+        {
+            Caption = 'Unit of Measure Code';
+            DataClassification = ToBeClassified;
+        }
+        field(11; "Source Document"; Enum "Warehouse Activity Source Document")
+        {
+            Caption = 'Source Document';
+            DataClassification = ToBeClassified;
+        }
+        field(12; "Source No."; Code[20])
+        {
+            Caption = 'Source No.';
+            DataClassification = ToBeClassified;
+        }
+        field(13; "Source Line No."; Integer)
+        {
+            Caption = 'Source Line No.';
+            DataClassification = ToBeClassified;
+        }
     }
 
     keys

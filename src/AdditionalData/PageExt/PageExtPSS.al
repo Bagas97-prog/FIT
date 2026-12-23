@@ -22,8 +22,18 @@ pageextension 50208 "Additional data PSS" extends "Posted Sales Shipment"
                 {
                     ApplicationArea = All;
                 }
-
             }
+        }
+    }
+    actions
+    {
+        modify(PrintSJHFI)
+        {
+            visible = false;
+        }
+        modify(PrintSJHFI_Promoted)
+        {
+            visible = false;
         }
     }
 }

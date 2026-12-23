@@ -2,6 +2,7 @@ page 50232 "SPPB Line Part"
 {
     Caption = 'SPPB Line Part';
     PageType = ListPart;
+    ApplicationArea = All;
     UsageCategory = Administration;
     SourceTable = "SPPB Lines";
     // CardPageId = "SPPB Card";

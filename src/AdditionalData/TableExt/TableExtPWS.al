@@ -2,7 +2,7 @@ tableextension 50207 "Additional data PWS" extends "Posted Whse. Shipment Header
 {
     fields
     {
-        field(50201; "Customer No."; Code[20])
+        field(50201; "Customer No."; Code[250])
         {
             DataClassification = ToBeClassified;
         }

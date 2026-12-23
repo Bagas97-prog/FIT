@@ -17,6 +17,10 @@ tableextension 50210 "Additional data WSL" extends "Warehouse Shipment Line"
             Caption = 'No PO';
             DataClassification = ToBeClassified;
         }
+        field(50203; "No SO Line"; integer)
+        {
+            DataClassification = ToBeClassified;
+        }
         modify("Qty. to Ship")
         {
             trigger OnAfterValidate()

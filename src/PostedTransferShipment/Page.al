@@ -29,7 +29,7 @@ pageextension 50214 "Posted Transfer Shipment Ext" extends "Posted Transfer Ship
             {
                 ApplicationArea = All;
             }
-            field(Expedition; Rec.Expedition)
+            field(Expedition; Rec.Expeditions)
             {
                 ApplicationArea = All;
             }

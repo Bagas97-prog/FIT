@@ -44,6 +44,7 @@ report 50204 "Surat Perintah Pengeluaran"
                 DataItemLink = "No." = field("No.");
                 column(Item_No_; "Item No.") { }
                 column(Description; Description) { }
+                column(description_2; "Description 2") { }
                 column(Quantity; Quantity) { }
                 column(Unit_of_Measure_Code; "Unit of Measure Code") { }
                 column(Source_Document; "Source Document") { }
@@ -73,5 +74,4 @@ report 50204 "Surat Perintah Pengeluaran"
                 exit('');
         end;
     end;
-
 }

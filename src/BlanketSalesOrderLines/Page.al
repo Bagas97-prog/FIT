@@ -16,6 +16,10 @@ page 50226 "Blanket Sales Order Lines IT"
         {
             repeater(Group)
             {
+                field("Document Date"; Rec."Document Date")
+                {
+                    ApplicationArea = All;
+                }
                 field("CATEGORY SALES"; DimensionSegmentation)
                 {
                     ApplicationArea = All;
@@ -28,7 +32,7 @@ page 50226 "Blanket Sales Order Lines IT"
                 {
                     ApplicationArea = All;
                 }
-                field("SHIP TO"; ShippingBillingAddress)
+                field("SHIP TO"; Rec."Shipping Billing Address")
                 {
                     ApplicationArea = All;
                 }
@@ -52,31 +56,45 @@ page 50226 "Blanket Sales Order Lines IT"
                 {
                     ApplicationArea = All;
                 }
-                field("PO DATE"; POCustomerDate)
+                field("PO DATE"; Rec."PO Customer Date")
+                {
+                    caption = 'PO Customer Date';
+                    ApplicationArea = All;
+                }
+                field("PO DATE RECEIVE"; Rec."PO Date Received")
+                {
+                    Caption = 'PO Date Received';
+                    ApplicationArea = All;
+                }
+                // field("PO Date Received"; Rec."PO Date Received")
+                // {
+                //     ApplicationArea = All;
+                // }
+                field("Deadline Delivery Date Start"; Rec."Deadline Delivery Date Start")
                 {
                     ApplicationArea = All;
                 }
-                field("PO DATE RECEIVE"; PODateReceive)
+                field("Deadline Delivery Date End"; Rec."Deadline Delivery Date End")
                 {
                     ApplicationArea = All;
                 }
-                field("DEADLINE DELIVERY (YEAR)"; DeadlineDeliveryYear)
+                // field("DEADLINE DELIVERY (YEAR)"; DeadlineDeliveryYear)
+                // {
+                //     ApplicationArea = All;
+                // }
+                // field("DEADLINE DELIVERY (MONTH)"; DeadlineDeliveryMonth)
+                // {
+                //     ApplicationArea = All;
+                // }
+                // field("DEADLINE DELIVERY (DATE)"; DeadlineDeliveryDate)
+                // {
+                //     ApplicationArea = All;
+                // }
+                field("TENDER"; Rec."Tender")
                 {
                     ApplicationArea = All;
                 }
-                field("DEADLINE DELIVERY (MONTH)"; DeadlineDeliveryMonth)
-                {
-                    ApplicationArea = All;
-                }
-                field("DEADLINE DELIVERY (DATE)"; DeadlineDeliveryDate)
-                {
-                    ApplicationArea = All;
-                }
-                field("TENDER"; TENDER)
-                {
-                    ApplicationArea = All;
-                }
-                field("PO NUMBER"; PONumber)
+                field("PO NUMBER"; Rec."PO Number")
                 {
                     ApplicationArea = All;
                 }
@@ -88,7 +106,7 @@ page 50226 "Blanket Sales Order Lines IT"
                 {
                     ApplicationArea = All;
                 }
-                field("TERMS"; Terms)
+                field("TERMS"; Rec."Terms")
                 {
                     ApplicationArea = All;
                 }
@@ -195,18 +213,9 @@ page 50226 "Blanket Sales Order Lines IT"
         DimensionSegmentation := '';
         DimensionArea := '';
         DimensionSalesman := '';
-        ShippingBillingAddress := '';
         POPrice := 0;
         POCustomerYear := '';
         POCustomerMonth := '';
-        POCustomerDate := 0D;
-        PODateReceive := 0D;
-        DeadlineDeliveryYear := 0;
-        DeadlineDeliveryMonth := '-';
-        DeadlineDeliveryDate := 0D;
-        TENDER := '';
-        PONumber := '';
-        Terms := '';
         SONumber := '';
         Warehouse := '';
         Transporter := '';
@@ -247,21 +256,21 @@ page 50226 "Blanket Sales Order Lines IT"
             DimensionArea := DimensionSetEntry."Dimension Value Code";
         if DimensionSetEntry.Get(Rec."Dimension Set ID", 'SALESMAN') then
             DimensionSalesman := DimensionSetEntry."Dimension Value Code";
-        if BSOHeader.Get(Rec."Document Type", Rec."Document No.") then begin
-            if BSOHeader."PO Customer Date" <> 0D then begin
-                POCustomerYear := Format(Date2DMY(BSOHeader."PO Customer Date", 3));
-                POCustomerMonth := Format(Date2DMY(BSOHeader."PO Customer Date", 2));
-            end;
-            POCustomerDate := BSOHeader."PO Customer Date";
-            PONumber := BSOHeader."No. PO Customer";
-            Terms := BSOHeader."Payment Terms Code";
-            PODateReceive := BSOHeader."PO Date Receive";
-            DeadlineDeliveryYear := BSOHeader."Deadline Delivery Year";
-            DeadlineDeliveryMonth := BSOHeader."Deadline Delivery Month";
-            DeadlineDeliveryDate := BSOHeader."Deadline Delivery Date";
-            TENDER := BSOHeader.TENDER;
-            ShippingBillingAddress := BSOHeader."Shipping Billing Address";
-        end;
+        // if BSOHeader.Get(Rec."Document Type", Rec."Document No.") then begin
+        //     if BSOHeader."PO Customer Date" <> 0D then begin
+        //         POCustomerYear := Format(Date2DMY(BSOHeader."PO Customer Date", 3));
+        //         POCustomerMonth := Format(Date2DMY(BSOHeader."PO Customer Date", 2));
+        //     end;
+        //     POCustomerDate := BSOHeader."PO Customer Date";
+        //     PONumber := BSOHeader."No. PO Customer";
+        //     Terms := BSOHeader."Payment Terms Code";
+        //     PODateReceive := BSOHeader."PO Date Receive";
+        //     DeadlineDeliveryYear := BSOHeader."Deadline Delivery Year";
+        //     DeadlineDeliveryMonth := BSOHeader."Deadline Delivery Month";
+        //     DeadlineDeliveryDate := BSOHeader."Deadline Delivery Date";
+        //     TENDER := BSOHeader.TENDER;
+        //     ShippingBillingAddress := BSOHeader."Shipping Billing Address";
+        // end;
         SOLines.SetRange("Document Type", enum::"Sales Document Type"::Order);
         SOLines.SetRange("Blanket Order No.", Rec."Document No.");
         SOLines.SetRange("Blanket Order Line No.", Rec."Line No.");
@@ -337,18 +346,9 @@ page 50226 "Blanket Sales Order Lines IT"
         DimensionSegmentation: text[100];
         DimensionArea: text[100];
         DimensionSalesman: text[100];
-        ShippingBillingAddress: Text[400];
         POPrice: Decimal;
         POCustomerYear: Text[20];
         POCustomerMonth: Text[20];
-        POCustomerDate: Date;
-        PODateReceive: Date;
-        DeadlineDeliveryYear: Integer;
-        DeadlineDeliveryMonth: option;
-        DeadlineDeliveryDate: Date;
-        TENDER: Text[200];
-        PONumber: code[50];
-        Terms: code[20];
         SONumber: Text;
         Warehouse: Text[100];
         Transporter: Text;

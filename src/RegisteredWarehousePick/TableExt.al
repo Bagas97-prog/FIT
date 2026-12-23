@@ -8,5 +8,4 @@ tableextension 50217 "Reg Whse. Activity Hdr. Ext" extends "Registered Whse. Act
             DataClassification = ToBeClassified;
         }
     }
-
 }

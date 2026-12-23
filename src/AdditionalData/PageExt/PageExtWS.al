@@ -2,33 +2,43 @@ pageextension 50204 "Additional data WS" extends "Warehouse Shipment"
 {
     layout
     {
+        modify("No. PO Customer")
+        {
+            Visible = true;
+        }
+        modify("External Document No.")
+        {
+            Editable = false;
+        }
         addafter(General)
         {
             group("Additional Data")
             {
+                visible = true;
                 field("SO No"; Rec."SO No") { ApplicationArea = All; }
                 field("Customer Code"; Rec."Customer No.") { ApplicationArea = All; Editable = false; }
                 field("Customer Name"; Rec."Customer Name.") { ApplicationArea = All; Editable = false; }
                 field("Customer Address"; Rec."Customer Address") { ApplicationArea = All; }
                 field("Customer Address 2"; Rec."Customer Address 2") { ApplicationArea = All; }
-                field(Contact; Rec.Contact) { ApplicationArea = All; }
-                field("Phone No"; Rec."Phone No") { ApplicationArea = All; }
-                field("Estimasi Tanggal Kirim"; Rec."Estimasi Tanggal Kirim") { ApplicationArea = All; }
-                field("Masa Berlaku"; Rec."Masa Berlaku") { ApplicationArea = All; }
-                field(Keterangan; Rec.Keterangan) { ApplicationArea = All; }
-                field("SO Location Code"; Rec."SO Location Code") { ApplicationArea = All; }
-                field("SO Location Address"; Rec."SO Location Address") { ApplicationArea = All; }
-                field("SO Location Address 2"; Rec."SO Location Address 2") { ApplicationArea = All; }
-                field(Expedition; Rec.Expeditions) { ApplicationArea = All; }
-                field(Driver; Rec.Driver) { ApplicationArea = All; }
-                field("No Kendaraan"; Rec."No Kendaraan") { ApplicationArea = All; }
-                field("Jenis Kendaraan"; Rec."Vehicle Type") { ApplicationArea = All; }
-                field("Container No."; Rec."Container No.") { ApplicationArea = All; }
-                field("Seal No."; Rec."Seal No.") { ApplicationArea = All; }
-                field("Memo No."; Rec."Memo No.") { ApplicationArea = All; }
-                field("BL No."; Rec."BL No.") { ApplicationArea = All; }
+                field(Contact; Rec.Contact) { visible = false; ApplicationArea = All; }
+                field("Phone No"; Rec."Phone No") { visible = false; ApplicationArea = All; }
+                field("Estimasi Tanggal Kirim"; Rec."Estimasi Tanggal Kirim") { visible = false; ApplicationArea = All; }
+                field("Masa Berlaku"; Rec."Masa Berlaku") { visible = false; ApplicationArea = All; }
+                field(Keterangan; Rec.Keterangan) { visible = false; ApplicationArea = All; }
+                field("SO Location Code"; Rec."SO Location Code") { visible = false; ApplicationArea = All; }
+                field("SO Location Address"; Rec."SO Location Address") { visible = false; ApplicationArea = All; }
+                field("SO Location Address 2"; Rec."SO Location Address 2") { visible = false; ApplicationArea = All; }
+                field(Expedition; Rec.Expeditions) { visible = false; ApplicationArea = All; }
+                field(Driver; Rec.Driver) { visible = false; ApplicationArea = All; }
+                field("No Kendaraan"; Rec."No Kendaraan") { visible = false; ApplicationArea = All; }
+                field("Jenis Kendaraan"; Rec."Vehicle Type") { visible = false; ApplicationArea = All; }
+                field("Container No."; Rec."Container No.") { visible = false; ApplicationArea = All; }
+                field("Seal No."; Rec."Seal No.") { visible = false; ApplicationArea = All; }
+                field("Memo No."; Rec."Memo No.") { visible = false; ApplicationArea = All; }
+                field("BL No."; Rec."BL No.") { visible = false; ApplicationArea = All; }
                 field("Lokasi Pengambilan Barang"; Rec."Lokasi Pengambilan Barang")
                 {
+                    visible = false;
                     ApplicationArea = All;
                     Width = 200;
                     MultiLine = true;
@@ -44,7 +54,7 @@ pageextension 50204 "Additional data WS" extends "Warehouse Shipment"
             part(SPPB; "WS SPPB Part")
             {
                 Caption = 'SPPB';
-                ApplicationArea = Warehouse;
+                ApplicationArea = All;
                 Editable = false;
                 Enabled = false;
                 SubPageLink = "WS No." = field("No.");
@@ -119,6 +129,7 @@ pageextension 50204 "Additional data WS" extends "Warehouse Shipment"
                             TOL.FindFirst();
                             WSL."No PO" := TOL."No PO";
                             WSL."No SO" := TOL."No SO";
+                            // WSL."No SO Line" := TOL."No SO Line";
                             WSL.Modify();
                         until WSL.Next = 0
                     end;
@@ -128,23 +139,31 @@ pageextension 50204 "Additional data WS" extends "Warehouse Shipment"
         modify("Create Pick")
         {
             trigger OnAfterAction()
+            var
+                PICK: Record "Warehouse Activity Header";
+                PICKLine: Record "Warehouse Activity Line";
             begin
-                PICK.SetRange(Type, Enum::"Warehouse Activity Type"::Pick);
-                PICK.FindLast();
-                PICK."Customer No." := rec."Customer No.";
-                PICK."Customer Name." := rec."Customer Name.";
-                PICK."Customer Address" := rec."Customer Address";
-                PICK."Customer Address 2" := rec."Customer Address 2";
-                PICK."No Kendaraan" := rec."No Kendaraan";
-                PICK."Vehicle Type" := rec."Vehicle Type";
-                PICK."Container No." := rec."Container No.";
-                PICK."Seal No." := rec."Seal No.";
-                PICK.Driver := rec.Driver;
-                PICK."Memo No." := rec."Memo No.";
-                PICK."BL No." := rec."BL No.";
-                PICK.Expeditions := rec.Expeditions;
-                PICK."No WS" := Rec."No.";
-                PICK.Modify();
+                PICKLine.SetRange("Activity Type", Enum::"Warehouse Activity Type"::Pick);
+                PICKLine.SetRange("Whse. Document Type", Enum::"Warehouse Activity Document Type"::Shipment);
+                PICKLine.SetRange("Whse. Document No.", Rec."No.");
+                if PICKLine.FindLast() then begin
+                    if PICK.Get(PICK.Type::Pick, PICKLine."No.") then begin
+                        PICK."Customer No." := rec."Customer No.";
+                        PICK."Customer Name." := rec."Customer Name.";
+                        PICK."Customer Address" := rec."Customer Address";
+                        PICK."Customer Address 2" := rec."Customer Address 2";
+                        PICK."No Kendaraan" := rec."No Kendaraan";
+                        PICK."Vehicle Type" := rec."Vehicle Type";
+                        PICK."Container No." := rec."Container No.";
+                        PICK."Seal No." := rec."Seal No.";
+                        PICK.Driver := rec.Driver;
+                        PICK."Memo No." := rec."Memo No.";
+                        PICK."BL No." := rec."BL No.";
+                        PICK.Expeditions := rec.Expeditions;
+                        PICK."No WS" := Rec."No.";
+                        PICK.Modify();
+                    end;
+                end;
             end;
         }
         modify("P&ost Shipment")
@@ -164,77 +183,80 @@ pageextension 50204 "Additional data WS" extends "Warehouse Shipment"
             end;
 
             trigger OnAfterAction()
-            var
-                TotalQty: Decimal;
-                TotalBag: Decimal;
             begin
-                PWS.SetRange("Whse. Shipment No.", Rec."No.");
-                if PWS.FindLast then begin
-                    PWSno := PWS."No.";
-                    PWS."Customer No." := Rec."Customer No.";
-                    PWS."Customer Name." := Rec."Customer Name.";
-                    PWS."Customer Address" := Rec."Customer Address";
-                    PWS."Customer Address 2" := Rec."Customer Address 2";
-                    PWS."No Kendaraan" := Rec."No Kendaraan";
-                    PWS."Vehicle Type" := Rec."Vehicle Type";
-                    PWS."Container No." := Rec."Container No.";
-                    PWS."Seal No." := Rec."Seal No.";
-                    PWS."Driver" := Rec."Driver";
-                    PWS."Memo No." := Rec."Memo No.";
-                    PWS."BL No." := Rec."BL No.";
-                    PWS."Expeditions" := Rec."Expeditions";
-                    PWS."SO BST" := Rec."SO BST";
-                    PWS."SPPB No" := Rec."SPPB No";
-                    PWS.MODIFY;
-                    if WSL."Source Document" = Enum::"Warehouse Activity Source Document"::"Sales Order" then begin
-                        PSS.SetRange("Order No.", WSLno);
-                        PSS.FindLast();
-                        PWS."Related Posted" := PSS."No.";
-                        PWS.MODIFY;
-                    end;
-                    if WSL."Source Document" = Enum::"Warehouse Activity Source Document"::"Outbound Transfer" then begin
-                        PTS.SetRange("Transfer Order No.", WSLno);
-                        PTS.FindLast();
-                        PWS."Related Posted" := PTS."No.";
-                        PWS.MODIFY;
-                        // 
-                        PTS."Customer No." := Rec."Customer No.";
-                        PTS."Customer Name." := Rec."Customer Name.";
-                        PTS."Customer Address" := Rec."Customer Address";
-                        PTS."Customer Address 2" := Rec."Customer Address 2";
-                        PTS."No Kendaraan" := Rec."No Kendaraan";
-                        PTS."Vehicle Type" := Rec."Vehicle Type";
-                        PTS."Container No." := Rec."Container No.";
-                        PTS."Seal No." := Rec."Seal No.";
-                        PTS."Driver" := Rec."Driver";
-                        PTS."Memo No." := Rec."Memo No.";
-                        PTS."BL No." := Rec."BL No.";
-                        PTS."Expeditions" := Rec."Expeditions";
-                        PTS."SPPB No" := Rec."SPPB No";
-                        PTS.MODIFY;
-                        TSL.SetRange("Document No.", PTS."No.");
-                        iLoop := 0;
-                        if TSL.FindSet() then begin
-                            repeat
-                                iLoop := iLoop + 1;
-                                TSL."Quantity Bag" := LinePenampung.Get(iLoop);
-                                TotalBag := LinePenampung.Get(iLoop) + TotalBag;
-                                TotalQty := TSL.Quantity + TotalQty;
-                                TOL.Reset();
-                                TOL.SetRange("Document No.", TSL."Transfer Order No.");
-                                TOL.SetRange("Line No.", TSL."Trans. Order Line No.");
-                                TOL.FindFirst();
-                                TSL."No PO" := TOL."No PO";
-                                TSL."No SO" := TOL."No SO";
-                                TSL.Modify();
-                            until TSL.Next = 0;
-                        end;
-                        PTS."Total Bag" := TotalBag;
-                        PTS."Total Quantity" := TotalQty;
-                        PTS.MODIFY;
-                    end;
-                end;
+                SubscribePosting();
             end;
+            // var
+            //     TotalQty: Decimal;
+            //     TotalBag: Decimal;
+            // begin
+            //     PWS.SetRange("Whse. Shipment No.", Rec."No.");
+            //     if PWS.FindLast then begin
+            //         PWSno := PWS."No.";
+            //         PWS."Customer No." := Rec."Customer No.";
+            //         PWS."Customer Name." := Rec."Customer Name.";
+            //         PWS."Customer Address" := Rec."Customer Address";
+            //         PWS."Customer Address 2" := Rec."Customer Address 2";
+            //         PWS."No Kendaraan" := Rec."No Kendaraan";
+            //         PWS."Vehicle Type" := Rec."Vehicle Type";
+            //         PWS."Container No." := Rec."Container No.";
+            //         PWS."Seal No." := Rec."Seal No.";
+            //         PWS."Driver" := Rec."Driver";
+            //         PWS."Memo No." := Rec."Memo No.";
+            //         PWS."BL No." := Rec."BL No.";
+            //         PWS."Expeditions" := Rec."Expeditions";
+            //         PWS."SO BST" := Rec."SO BST";
+            //         PWS."SPPB No" := Rec."SPPB No";
+            //         PWS.MODIFY;
+            //         if WSL."Source Document" = Enum::"Warehouse Activity Source Document"::"Sales Order" then begin
+            //             PSS.SetRange("Order No.", WSLno);
+            //             PSS.FindLast();
+            //             PWS."Related Posted" := PSS."No.";
+            //             PWS.MODIFY;
+            //         end;
+            //         if WSL."Source Document" = Enum::"Warehouse Activity Source Document"::"Outbound Transfer" then begin
+            //             PTS.SetRange("Transfer Order No.", WSLno);
+            //             PTS.FindLast();
+            //             PWS."Related Posted" := PTS."No.";
+            //             PWS.MODIFY;
+            //             // 
+            //             PTS."Customer No." := Rec."Customer No.";
+            //             PTS."Customer Name." := Rec."Customer Name.";
+            //             PTS."Customer Address" := Rec."Customer Address";
+            //             PTS."Customer Address 2" := Rec."Customer Address 2";
+            //             PTS."No Kendaraan" := Rec."No Kendaraan";
+            //             PTS."Vehicle Type" := Rec."Vehicle Type";
+            //             PTS."Container No." := Rec."Container No.";
+            //             PTS."Seal No." := Rec."Seal No.";
+            //             PTS."Driver" := Rec."Driver";
+            //             PTS."Memo No." := Rec."Memo No.";
+            //             PTS."BL No." := Rec."BL No.";
+            //             PTS."Expeditions" := Rec."Expeditions";
+            //             PTS."SPPB No" := Rec."SPPB No";
+            //             PTS.MODIFY;
+            //             TSL.SetRange("Document No.", PTS."No.");
+            //             iLoop := 0;
+            //             if TSL.FindSet() then begin
+            //                 repeat
+            //                     iLoop := iLoop + 1;
+            //                     TSL."Quantity Bag" := LinePenampung.Get(iLoop);
+            //                     TotalBag := LinePenampung.Get(iLoop) + TotalBag;
+            //                     TotalQty := TSL.Quantity + TotalQty;
+            //                     TOL.Reset();
+            //                     TOL.SetRange("Document No.", TSL."Transfer Order No.");
+            //                     TOL.SetRange("Line No.", TSL."Trans. Order Line No.");
+            //                     TOL.FindFirst();
+            //                     TSL."No PO" := TOL."No PO";
+            //                     TSL."No SO" := TOL."No SO";
+            //                     TSL.Modify();
+            //                 until TSL.Next = 0;
+            //             end;
+            //             PTS."Total Bag" := TotalBag;
+            //             PTS."Total Quantity" := TotalQty;
+            //             PTS.MODIFY;
+            //         end;
+            //     end;
+            // end;
         }
         modify("Post and &Print")
         {
@@ -253,77 +275,80 @@ pageextension 50204 "Additional data WS" extends "Warehouse Shipment"
             end;
 
             trigger OnAfterAction()
-            var
-                TotalQty: Decimal;
-                TotalBag: Decimal;
             begin
-                PWS.SetRange("Whse. Shipment No.", Rec."No.");
-                if PWS.FindLast then begin
-                    PWSno := PWS."No.";
-                    PWS."Customer No." := Rec."Customer No.";
-                    PWS."Customer Name." := Rec."Customer Name.";
-                    PWS."Customer Address" := Rec."Customer Address";
-                    PWS."Customer Address 2" := Rec."Customer Address 2";
-                    PWS."No Kendaraan" := Rec."No Kendaraan";
-                    PWS."Vehicle Type" := Rec."Vehicle Type";
-                    PWS."Container No." := Rec."Container No.";
-                    PWS."Seal No." := Rec."Seal No.";
-                    PWS."Driver" := Rec."Driver";
-                    PWS."Memo No." := Rec."Memo No.";
-                    PWS."BL No." := Rec."BL No.";
-                    PWS."Expeditions" := Rec."Expeditions";
-                    PWS."SO BST" := Rec."SO BST";
-                    PWS."SPPB No" := Rec."SPPB No";
-                    PWS.MODIFY;
-                    if WSL."Source Document" = Enum::"Warehouse Activity Source Document"::"Sales Order" then begin
-                        PSS.SetRange("Order No.", WSLno);
-                        PSS.FindLast();
-                        PWS."Related Posted" := PSS."No.";
-                        PWS.MODIFY;
-                    end;
-                    if WSL."Source Document" = Enum::"Warehouse Activity Source Document"::"Outbound Transfer" then begin
-                        PTS.SetRange("Transfer Order No.", WSLno);
-                        PTS.FindLast();
-                        PWS."Related Posted" := PTS."No.";
-                        PWS.MODIFY;
-                        // 
-                        PTS."Customer No." := Rec."Customer No.";
-                        PTS."Customer Name." := Rec."Customer Name.";
-                        PTS."Customer Address" := Rec."Customer Address";
-                        PTS."Customer Address 2" := Rec."Customer Address 2";
-                        PTS."No Kendaraan" := Rec."No Kendaraan";
-                        PTS."Vehicle Type" := Rec."Vehicle Type";
-                        PTS."Container No." := Rec."Container No.";
-                        PTS."Seal No." := Rec."Seal No.";
-                        PTS."Driver" := Rec."Driver";
-                        PTS."Memo No." := Rec."Memo No.";
-                        PTS."BL No." := Rec."BL No.";
-                        PTS."Expeditions" := Rec."Expeditions";
-                        PTS."SPPB No" := Rec."SPPB No";
-                        PTS.MODIFY;
-                        TSL.SetRange("Document No.", PTS."No.");
-                        iLoop := 0;
-                        if TSL.FindSet() then begin
-                            repeat
-                                iLoop := iLoop + 1;
-                                TSL."Quantity Bag" := LinePenampung.Get(iLoop);
-                                TotalBag := LinePenampung.Get(iLoop) + TotalBag;
-                                TotalQty := TSL.Quantity + TotalQty;
-                                TOL.Reset();
-                                TOL.SetRange("Document No.", TSL."Transfer Order No.");
-                                TOL.SetRange("Line No.", TSL."Trans. Order Line No.");
-                                TOL.FindFirst();
-                                TSL."No PO" := TOL."No PO";
-                                TSL."No SO" := TOL."No SO";
-                                TSL.Modify();
-                            until TSL.Next = 0;
-                        end;
-                        PTS."Total Bag" := TotalBag;
-                        PTS."Total Quantity" := TotalQty;
-                        PTS.MODIFY;
-                    end;
-                end;
+                SubscribePosting();
             end;
+            // var
+            //     TotalQty: Decimal;
+            //     TotalBag: Decimal;
+            // begin
+            //     PWS.SetRange("Whse. Shipment No.", Rec."No.");
+            //     if PWS.FindLast then begin
+            //         PWSno := PWS."No.";
+            //         PWS."Customer No." := Rec."Customer No.";
+            //         PWS."Customer Name." := Rec."Customer Name.";
+            //         PWS."Customer Address" := Rec."Customer Address";
+            //         PWS."Customer Address 2" := Rec."Customer Address 2";
+            //         PWS."No Kendaraan" := Rec."No Kendaraan";
+            //         PWS."Vehicle Type" := Rec."Vehicle Type";
+            //         PWS."Container No." := Rec."Container No.";
+            //         PWS."Seal No." := Rec."Seal No.";
+            //         PWS."Driver" := Rec."Driver";
+            //         PWS."Memo No." := Rec."Memo No.";
+            //         PWS."BL No." := Rec."BL No.";
+            //         PWS."Expeditions" := Rec."Expeditions";
+            //         PWS."SO BST" := Rec."SO BST";
+            //         PWS."SPPB No" := Rec."SPPB No";
+            //         PWS.MODIFY;
+            //         if WSL."Source Document" = Enum::"Warehouse Activity Source Document"::"Sales Order" then begin
+            //             PSS.SetRange("Order No.", WSLno);
+            //             PSS.FindLast();
+            //             PWS."Related Posted" := PSS."No.";
+            //             PWS.MODIFY;
+            //         end;
+            //         if WSL."Source Document" = Enum::"Warehouse Activity Source Document"::"Outbound Transfer" then begin
+            //             PTS.SetRange("Transfer Order No.", WSLno);
+            //             PTS.FindLast();
+            //             PWS."Related Posted" := PTS."No.";
+            //             PWS.MODIFY;
+            //             // 
+            //             PTS."Customer No." := Rec."Customer No.";
+            //             PTS."Customer Name." := Rec."Customer Name.";
+            //             PTS."Customer Address" := Rec."Customer Address";
+            //             PTS."Customer Address 2" := Rec."Customer Address 2";
+            //             PTS."No Kendaraan" := Rec."No Kendaraan";
+            //             PTS."Vehicle Type" := Rec."Vehicle Type";
+            //             PTS."Container No." := Rec."Container No.";
+            //             PTS."Seal No." := Rec."Seal No.";
+            //             PTS."Driver" := Rec."Driver";
+            //             PTS."Memo No." := Rec."Memo No.";
+            //             PTS."BL No." := Rec."BL No.";
+            //             PTS."Expeditions" := Rec."Expeditions";
+            //             PTS."SPPB No" := Rec."SPPB No";
+            //             PTS.MODIFY;
+            //             TSL.SetRange("Document No.", PTS."No.");
+            //             iLoop := 0;
+            //             if TSL.FindSet() then begin
+            //                 repeat
+            //                     iLoop := iLoop + 1;
+            //                     TSL."Quantity Bag" := LinePenampung.Get(iLoop);
+            //                     TotalBag := LinePenampung.Get(iLoop) + TotalBag;
+            //                     TotalQty := TSL.Quantity + TotalQty;
+            //                     TOL.Reset();
+            //                     TOL.SetRange("Document No.", TSL."Transfer Order No.");
+            //                     TOL.SetRange("Line No.", TSL."Trans. Order Line No.");
+            //                     TOL.FindFirst();
+            //                     TSL."No PO" := TOL."No PO";
+            //                     TSL."No SO" := TOL."No SO";
+            //                     TSL.Modify();
+            //                 until TSL.Next = 0;
+            //             end;
+            //             PTS."Total Bag" := TotalBag;
+            //             PTS."Total Quantity" := TotalQty;
+            //             PTS.MODIFY;
+            //         end;
+            //     end;
+            // end;
         }
         modify("&Print")
         {
@@ -342,6 +367,7 @@ pageextension 50204 "Additional data WS" extends "Warehouse Shipment"
             {
                 ApplicationArea = Warehouse;
                 Caption = '&Print HFI';
+                visible = false;
                 Ellipsis = true;
                 Image = Print;
                 ToolTip = 'Prepare to print the document. A report request window for the document opens where you can specify what to include on the print-out.';
@@ -357,7 +383,10 @@ pageextension 50204 "Additional data WS" extends "Warehouse Shipment"
         }
         addafter("&Print_Promoted")
         {
-            actionref("&Print_HFI_Promoted"; "&Print_HFI") { }
+            actionref("&Print_HFI_Promoted"; "&Print_HFI")
+            {
+                visible = false;
+            }
         }
     }
     var
@@ -376,10 +405,87 @@ pageextension 50204 "Additional data WS" extends "Warehouse Shipment"
         WSLno: Code[20];
         PWS: Record "Posted Whse. Shipment Header";
         PWSno: Code[20];
-        PICK: Record "Warehouse Activity Header";
 
     trigger OnAfterGetCurrRecord()
     begin
         CurrPage.SPPB.Page.SetGetWSNo(Rec."No.");
+    end;
+
+    procedure SubscribePosting()
+    var
+        TotalQty: Decimal;
+        TotalBag: Decimal;
+        GeneralCodeunitIT: Codeunit "General Codeunit IT";
+        SOLine: Record "Sales Line";
+    begin
+        PWS.SetRange("Whse. Shipment No.", Rec."No.");
+        if PWS.FindLast then begin
+            PWSno := PWS."No.";
+            PWS."Customer No." := Rec."Customer No.";
+            PWS."Customer Name." := Rec."Customer Name.";
+            PWS."Customer Address" := Rec."Customer Address";
+            PWS."Customer Address 2" := Rec."Customer Address 2";
+            PWS."No Kendaraan" := Rec."No Kendaraan";
+            PWS."Vehicle Type" := Rec."Vehicle Type";
+            PWS."Container No." := Rec."Container No.";
+            PWS."Seal No." := Rec."Seal No.";
+            PWS."Driver" := Rec."Driver";
+            PWS."Memo No." := Rec."Memo No.";
+            PWS."BL No." := Rec."BL No.";
+            PWS."Expeditions" := Rec."Expeditions";
+            PWS."SO BST" := Rec."SO BST";
+            PWS."SPPB No" := Rec."SPPB No";
+            PWS.MODIFY;
+            if WSL."Source Document" = Enum::"Warehouse Activity Source Document"::"Sales Order" then begin
+                PSS.SetRange("Order No.", WSLno);
+                PSS.FindLast();
+                PWS."Related Posted" := PSS."No.";
+                PWS.MODIFY;
+            end;
+            if WSL."Source Document" = Enum::"Warehouse Activity Source Document"::"Outbound Transfer" then begin
+                PTS.SetRange("Transfer Order No.", WSLno);
+                PTS.FindLast();
+                PWS."Related Posted" := PTS."No.";
+                PWS.MODIFY;
+                // 
+                PTS."Customer No." := Rec."Customer No.";
+                PTS."Customer Name." := Rec."Customer Name.";
+                PTS."Customer Address" := Rec."Customer Address";
+                PTS."Customer Address 2" := Rec."Customer Address 2";
+                PTS."No Kendaraan" := Rec."No Kendaraan";
+                PTS."Vehicle Type" := Rec."Vehicle Type";
+                PTS."Container No." := Rec."Container No.";
+                PTS."Seal No." := Rec."Seal No.";
+                PTS."Driver" := Rec."Driver";
+                PTS."Memo No." := Rec."Memo No.";
+                PTS."BL No." := Rec."BL No.";
+                PTS."Expeditions" := Rec."Expeditions";
+                PTS."SPPB No" := Rec."SPPB No";
+                PTS.MODIFY;
+                TSL.SetRange("Document No.", PTS."No.");
+                iLoop := 0;
+                if TSL.FindSet() then begin
+                    repeat
+                        iLoop := iLoop + 1;
+                        TSL."Quantity Bag" := LinePenampung.Get(iLoop);
+                        TotalBag := LinePenampung.Get(iLoop) + TotalBag;
+                        TotalQty := TSL.Quantity + TotalQty;
+                        TOL.Reset();
+                        TOL.SetRange("Document No.", TSL."Transfer Order No.");
+                        TOL.SetRange("Line No.", TSL."Trans. Order Line No.");
+                        TOL.FindFirst();
+                        TSL."No PO" := TOL."No PO";
+                        TSL."No SO" := TOL."No SO";
+                        // TSL."No SO Line" := TOL."No SO Line";
+                        TSL.Modify();
+                    // if SOLine.Get(SOLine."Document Type"::Order, TOL."No SO", TOL."No SO Line") then
+                    //     GeneralCodeunitIT.CalculateRemainingGit(SOLine, false, '', 0, 0, 0);
+                    until TSL.Next = 0;
+                end;
+                PTS."Total Bag" := TotalBag;
+                PTS."Total Quantity" := TotalQty;
+                PTS.MODIFY;
+            end;
+        end;
     end;
 }

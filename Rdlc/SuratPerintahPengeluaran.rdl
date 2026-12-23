@@ -2750,6 +2750,9 @@ VqgeUDGeyemflVogoGW9sqclVIgpyUyVUiD/2Q==</ImageData>
         <Field Name="Description">
           <DataField>Description</DataField>
         </Field>
+        <Field Name="description_2">
+          <DataField>description_2</DataField>
+        </Field>
         <Field Name="Quantity">
           <DataField>Quantity</DataField>
         </Field>

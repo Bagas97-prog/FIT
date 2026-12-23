@@ -26,7 +26,6 @@ page 50201 "TO IN-TRANSIT"
                     Caption = 'TO Date';
                     ApplicationArea = All;
                 }
-
                 field("No SO"; Rec."No SO")
                 {
                     Caption = 'No SO';
@@ -37,8 +36,6 @@ page 50201 "TO IN-TRANSIT"
                     Caption = 'TOP';
                     ApplicationArea = All;
                 }
-
-
                 field("Item No."; Rec."Item No.")
                 {
                     Caption = 'Item SKU';
@@ -59,7 +56,14 @@ page 50201 "TO IN-TRANSIT"
                     Caption = 'Inventory Value';
                     ApplicationArea = All;
                 }
-
+                field("Transfer-from Code"; Rec."Transfer-from Code")
+                {
+                    ApplicationArea = All;
+                }
+                field("Transfer-to Code"; Rec."Transfer-to Code")
+                {
+                    ApplicationArea = All;
+                }
             }
         }
     }

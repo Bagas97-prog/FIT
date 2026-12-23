@@ -38,6 +38,23 @@ table 50213 "SPPB Header"
         {
             Caption = 'Location Code';
             DataClassification = ToBeClassified;
+
+            trigger OnValidate()
+            var
+                Location: Record Location;
+                LocationAddress: Record "Location Address";
+            begin
+                if Rec."Location Code" <> '' then begin
+                    Location.Get(Rec."Location Code");
+                    Rec."Location Name" := Location.Name;
+                    LocationAddress.Reset();
+                    LocationAddress.SetRange("Location Code", Rec."Location Code");
+                    if LocationAddress.FindFirst() then Rec."Location Address" := LocationAddress."Location Address" else Rec."Location Address" := '';
+                end else begin
+                    Rec."Location Name" := '';
+                    Rec."Location Address" := '';
+                end;
+            end;
         }
         field(8; "Location Name"; text[150])
         {
@@ -49,119 +66,77 @@ table 50213 "SPPB Header"
             Caption = 'Location Address';
             DataClassification = ToBeClassified;
             tableRelation = "Location Address"."Location Address" where("Location Code" = field("Location Code"));
+            ValidateTableRelation = false;
         }
-        // field(7; "Customer No."; Code[20])
-        // {
-        //     TableRelation = Customer."No.";
-        //     DataClassification = ToBeClassified;
-        //     trigger OnValidate()
-        //     var
-        //         Customer: Record Customer;
-        //     begin
-        //         if "Customer No." <> '' then begin
-        //             Customer.SetRange("No.", "Customer No.");
-        //             Customer.FindFirst();
-        //             "Customer No." := Customer."No.";
-        //             "Customer Name." := Customer.Name;
-        //             "Customer Address" := Customer.Address;
-        //             "Customer Address 2" := Customer."Address 2";
-        //         end
-        //         else begin
-        //             "Customer No." := '';
-        //             "Customer Name." := '';
-        //             "Customer Address" := '';
-        //             "Customer Address 2" := '';
-        //         end;
-        //     end;
-        // }
-        // field(8; "Customer Name."; Text[100])
-        // {
-        //     DataClassification = ToBeClassified;
-        // }
-        // field(9; "Customer Address"; Text[100])
-        // {
-        //     DataClassification = ToBeClassified;
-        // }
-        // field(10; "Customer Address 2"; Text[100])
-        // {
-        //     DataClassification = ToBeClassified;
-        // }
-        // field(11; "No Kendaraan"; text[10])
-        // {
-        //     DataClassification = ToBeClassified;
-        // }
-        // field(12; "Vehicle Type"; text[50])
-        // {
-        //     DataClassification = ToBeClassified;
-        // }
-        // field(13; "Container No."; text[50])
-        // {
-        //     DataClassification = ToBeClassified;
-        // }
-        // field(14; "Seal No."; text[50])
-        // {
-        //     DataClassification = ToBeClassified;
-        // }
-        // field(15; "Driver"; text[50])
-        // {
-        //     DataClassification = ToBeClassified;
-        // }
-        // field(16; "Memo No."; text[50])
-        // {
-        //     DataClassification = ToBeClassified;
-        // }
-        // field(17; "BL No."; Text[50])
-        // {
-        //     DataClassification = ToBeClassified;
-        // }
-        // field(18; "Expeditions"; Text[50])
-        // {
-        //     DataClassification = ToBeClassified;
-        // }
-        // field(19; "Expeditions No"; Code[20])
-        // {
-        //     TableRelation = Vendor."No.";
-        //     DataClassification = ToBeClassified;
-        //     trigger OnValidate()
-        //     var
-        //         Ven: Record Vendor;
-        //     begin
-        //         if "Expeditions No" <> '' then begin
-        //             Ven.Reset();
-        //             Ven.SetRange("No.", rec."Expeditions No");
-        //             Ven.FindFirst();
-        //             Rec.Expeditions := Ven.Name;
-        //         end
-        //         else begin
-        //             Rec.Expeditions := '';
-        //         end;
-        //     end;
-        // }
-        // field(20; "SO No"; Code[30])
-        // {
-        //     Caption = 'SO No';
-        //     DataClassification = ToBeClassified;
-        //     TableRelation = "Sales Header"."No." where("Document Type" = filter('Order'));
-        //     trigger OnValidate()
-        //     var
-        //         SH: Record "Sales Header";
-        //     begin
-        //         SH.Reset();
-        //         SH.SetRange(SH."No.", Rec."SO No");
-        //         if SH.FindFirst() then begin
-        //             Rec."Customer No." := SH."Sell-to Customer No.";
-        //             Rec."Customer Name." := SH."Ship-to Name";
-        //             Rec."Customer Address" := SH."Ship-to Address";
-        //             Rec."Customer Address 2" := SH."Ship-to Address 2";
-        //         end
-        //         else begin
-        //             Rec."Customer No." := '';
-        //             Rec."Customer Name." := '';
-        //             Rec."Customer Address" := '';
-        //             Rec."Customer Address 2" := '';
-        //         end;
-        //     end;
-        // }
+        // ----------------------------------------------------------
+        // ----------------------------------------------------------
+        // ----------------------------------------------------------
+        field(10; "Contact"; Text[100])
+        {
+            Caption = 'Contact';
+            DataClassification = ToBeClassified;
+        }
+        field(11; "Phone No"; Text[30])
+        {
+            Caption = 'Phone No';
+            DataClassification = ToBeClassified;
+        }
+        field(12; "Estimasi Tanggal Kirim"; Date)
+        {
+            Caption = 'Estimasi Tanggal Kirim';
+            DataClassification = ToBeClassified;
+        }
+        field(13; "Masa Berlaku"; Date)
+        {
+            Caption = 'Masa Berlaku';
+            DataClassification = ToBeClassified;
+        }
+        field(14; "Keterangan"; Code[30])
+        {
+            Caption = 'Keterangan';
+            DataClassification = ToBeClassified;
+        }
+        field(15; "Expeditions"; Text[50])
+        {
+            DataClassification = ToBeClassified;
+        }
+        field(16; "Vehicle Type"; text[50])
+        {
+            DataClassification = ToBeClassified;
+        }
+        field(17; "No Kendaraan"; text[10])
+        {
+            DataClassification = ToBeClassified;
+        }
+        field(18; "Driver"; text[50])
+        {
+            DataClassification = ToBeClassified;
+        }
+        field(19; "Lokasi Pengambilan Barang"; Text[200])
+        {
+            Caption = 'Lokasi Pengambilan Barang';
+            DataClassification = ToBeClassified;
+        }
+        field(20; "Container No."; Text[50])
+        {
+            Caption = 'Container No.';
+            DataClassification = ToBeClassified;
+        }
+        field(21; "Seal No."; Text[50])
+        {
+            Caption = 'Seal No.';
+            DataClassification = ToBeClassified;
+        }
+        field(22; "Memo No."; Text[50])
+        {
+            Caption = 'Memo No.';
+            DataClassification = ToBeClassified;
+        }
+        field(23; "BL No."; Text[50])
+        {
+            Caption = 'BL No.';
+            DataClassification = ToBeClassified;
+        }
     }
     keys
     {

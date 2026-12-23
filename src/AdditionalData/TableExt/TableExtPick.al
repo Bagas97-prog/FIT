@@ -6,7 +6,7 @@ tableextension 50206 "Additional data PICK" extends "Warehouse Activity Header"
         {
             DataClassification = ToBeClassified;
         }
-        field(50201; "Customer No."; Code[20])
+        field(50201; "Customer No."; Code[250])
         {
             DataClassification = ToBeClassified;
         }
@@ -68,7 +68,5 @@ tableextension 50206 "Additional data PICK" extends "Warehouse Activity Header"
             DataClassification = ToBeClassified;
             TableRelation = "SPPB Header"."SPPB No." where("WS No." = field("No WS"), "Already Picked" = const(false));
         }
-
     }
-
 }

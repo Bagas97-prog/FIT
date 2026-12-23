@@ -74,5 +74,17 @@ tableextension 50205 "Additional data SO" extends "Sales Header"
             Caption = 'Shipping Billing Address';
             DataClassification = ToBeClassified;
         }
+        field(50216; "Warehouse Area"; Code[30])
+        {
+            Caption = 'Warehouse Area';
+            DataClassification = ToBeClassified;
+            TableRelation = "Dimension Value".Code where("Dimension Code" = const('WAREHOUSE AREA'));
+        }
+        field(50217; "No RPO"; Code[50])
+        {
+            Caption = 'No RPO';
+            DataClassification = ToBeClassified;
+        }
+
     }
 }

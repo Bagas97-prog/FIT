@@ -2,7 +2,8 @@ tableextension 50204 "Additional data WS" extends "Warehouse Shipment Header"
 {
     fields
     {
-        field(50201; "Customer No."; Code[50])
+        // Changes
+        field(50201; "Customer No."; Code[250])
         {
             DataClassification = ToBeClassified;
         }
@@ -122,6 +123,7 @@ tableextension 50204 "Additional data WS" extends "Warehouse Shipment Header"
             Caption = 'Contact';
             DataClassification = ToBeClassified;
         }
+
         field(50216; "Phone No"; Text[30])
         {
             Caption = 'Phone No';
@@ -142,6 +144,7 @@ tableextension 50204 "Additional data WS" extends "Warehouse Shipment Header"
             Caption = 'Keterangan';
             DataClassification = ToBeClassified;
         }
+
         field(50223; "SO Location Code"; Code[10])
         {
             Caption = 'SO Location Code';
@@ -177,22 +180,24 @@ tableextension 50204 "Additional data WS" extends "Warehouse Shipment Header"
             Caption = 'SO Location Address 2';
             DataClassification = ToBeClassified;
         }
+
         field(50227; "Lokasi Pengambilan Barang"; Text[200])
         {
             Caption = 'Lokasi Pengambilan Barang';
             DataClassification = ToBeClassified;
         }
+
         field(50228; "SO BST"; Text[200])
         {
             Caption = 'SO BST';
             DataClassification = ToBeClassified;
         }
+
         field(50229; "SPPB No"; code[50])
         {
             Caption = 'SPPB No';
             DataClassification = ToBeClassified;
         }
-
     }
 
 }
